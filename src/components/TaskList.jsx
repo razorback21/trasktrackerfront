@@ -54,16 +54,21 @@ async function fetchTasks() {
   return result;
 }
 
-export default function TaskList() {
+export default function TaskList({ isSubmitted, setIsSubmitted }) {
   const [tasks, setTasks] = useState([]);
   const [editingId, setEditingId] = useState(null);
-  const [editTitle, setEditTitle] = useState("");
+  const [editTitle, setEditTitle] = useState({});
 
   useEffect(() => {
     fetchTasks().then((res) => {
       setTasks(res);
+      // if parent signalled a submit, reset it after refreshing
+      if (isSubmitted && typeof setIsSubmitted === "function") {
+        setIsSubmitted(false);
+      }
     });
-  }, []);
+    // re-run whenever `isSubmitted` changes so new tasks are fetched
+  }, [isSubmitted, setIsSubmitted]);
 
   async function handleDelete(id) {
     try {

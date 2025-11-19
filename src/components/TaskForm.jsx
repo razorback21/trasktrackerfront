@@ -16,6 +16,7 @@ async function fetchUsers() {
 
 export default function TaskForm() {
   const [users, setUsers] = useState([]);
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const formData = useRef({
     user_id: 1,
     title: "",
@@ -39,6 +40,8 @@ export default function TaskForm() {
       headers: {
         "Content-Type": "multipart/form-data",
       },
+    }).then(() => {
+      setIsSubmitted(true);
     });
   }
 
@@ -71,7 +74,7 @@ export default function TaskForm() {
         </form>
 
         <br />
-        <TaskList />
+        <TaskList isSubmitted={isSubmitted} setIsSubmitted={setIsSubmitted} />
       </div>
     </>
   );
