@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 export default function TaskItem({
   task,
   isEditing,
@@ -8,6 +10,10 @@ export default function TaskItem({
   onUpdate,
   onDelete,
 }) {
+  useEffect(() => {
+    console.log("USER");
+  });
+
   return (
     <tr key={task.id}>
       <td>
@@ -26,7 +32,7 @@ export default function TaskItem({
       <td className="actions">
         {isEditing ? (
           <>
-            <button onClick={() => onUpdate(task.id)}>update</button>
+            <button onClick={() => onUpdate(task.user.id)}>update</button>
             <button onClick={() => onCancel()}>cancel</button>
           </>
         ) : (
