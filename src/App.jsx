@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { useEffect } from "react";
+import "./App.css";
+import TaskForm from "./components/TaskForm";
 
 function App() {
+  useEffect(() => {}, []);
+
   return (
     <>
-      <h1>Hello World</h1>
+      <div>
+        <TaskForm />
+      </div>
     </>
   );
 }
