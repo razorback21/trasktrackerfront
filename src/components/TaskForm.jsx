@@ -110,8 +110,8 @@ export default function TaskForm() {
             {isSubmitting ? "Creating task..." : "Create Task"}
           </button>
 
-          <div style={{ marginTop: 16, minHeight: 24 }}>
-            {submissionMessage && (
+          {submissionMessage && (
+            <div style={{ marginTop: 16, minHeight: 24 }}>
               <div
                 className={`submission-message ${
                   submissionMessage.includes("failed") ? "error" : ""
@@ -119,8 +119,8 @@ export default function TaskForm() {
               >
                 {submissionMessage}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </form>
 
         <div style={{ marginTop: 40 }}>
