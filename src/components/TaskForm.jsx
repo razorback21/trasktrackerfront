@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, startTransition } from "react";
 import TaskList from "../components/TaskList";
 import { baseUrl } from "../configs/api";
 import Axios from "axios";
@@ -16,7 +16,11 @@ async function fetchUsers() {
 
 export default function TaskForm() {
   const [users, setUsers] = useState([]);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionMessage, setSubmissionMessage] = useState("");
+
+  const listRef = useRef(null);
+  const inputRef = useRef(null);
   const formData = useRef({
     user_id: 1,
     title: "",
@@ -24,6 +28,7 @@ export default function TaskForm() {
 
   useEffect(() => {
     fetchUsers().then((res) => setUsers(res));
+    inputRef.current.focus();
   }, []);
 
   function handleOnChange(e) {
@@ -36,13 +41,57 @@ export default function TaskForm() {
 
   function handleSubmit(e) {
     e.preventDefault();
+
+    // optimistic status
+    setIsSubmitting(true);
+    setSubmissionMessage("creating task");
+
+    // create a temporary optimistic task and show it in the list
+    const tempId = `temp-${Date.now()}`;
+    const tempTask = {
+      id: tempId,
+      title: "",
+      user_id: "",
+      user: {
+        name: "",
+      },
+    };
+
+    try {
+      startTransition(() => {
+        listRef.current?.addOptimisticTask(tempTask);
+      });
+    } catch (err) {
+      console.warn("Could not add optimistic task", err);
+    }
+
     Axios.post(baseUrl + "api/tasks", formData.current, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
-    }).then(() => {
-      setIsSubmitted(true);
-    });
+    })
+      .then((res) => {
+        // server created task; replace optimistic entry with real one
+        const created = (res.data && (res.data.data ?? res.data)) || null;
+        if (created) {
+          // commit into the base state so optimistic overlay disappears
+          listRef.current?.commitTask(created);
+        } else {
+          // if API doesn't return created object, trigger a full refresh
+          listRef.current?.refresh();
+        }
+        setSubmissionMessage("task created");
+      })
+      .catch((err) => {
+        // on failure remove optimistic task and show error
+        listRef.current?.refresh();
+        setSubmissionMessage("create failed");
+        console.error(err);
+      })
+      .finally(() => {
+        setIsSubmitting(false);
+        setTimeout(() => setSubmissionMessage(""), 1200);
+      });
   }
 
   return (
@@ -62,19 +111,27 @@ export default function TaskForm() {
           </div>
           <div>
             <input
+              ref={inputRef}
               name="title"
               className="form-input mt-10"
               placeholder="Enter task..."
               onChange={handleOnChange}
             />
           </div>
-          <button className="btn-full primary mt-10" type="submit">
-            Assign Task
+          <button
+            className="btn-full primary mt-10"
+            type="submit"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "creating task..." : "Assign Task"}
           </button>
+          <div aria-live="polite" style={{ marginTop: 8, minHeight: 18 }}>
+            {submissionMessage && <small>{submissionMessage}</small>}
+          </div>
         </form>
 
         <br />
-        <TaskList isSubmitted={isSubmitted} setIsSubmitted={setIsSubmitted} />
+        <TaskList ref={listRef} />
       </div>
     </>
   );

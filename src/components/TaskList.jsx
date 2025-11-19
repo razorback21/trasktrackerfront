@@ -1,4 +1,11 @@
-import { useState, useEffect } from "react";
+import {
+  useState,
+  useEffect,
+  useImperativeHandle,
+  forwardRef,
+  useOptimistic,
+  startTransition,
+} from "react";
 import { baseUrl } from "../configs/api";
 import Axios from "axios";
 
@@ -25,6 +32,7 @@ function TaskItem({
         ) : (
           task.title
         )}
+        <p>Assigned to: {task.user.name}</p>
       </td>
       <td className="actions">
         {isEditing ? (
@@ -54,25 +62,44 @@ async function fetchTasks() {
   return result;
 }
 
-export default function TaskList({ isSubmitted, setIsSubmitted }) {
+const TaskList = forwardRef(function TaskList(_props, ref) {
   const [tasks, setTasks] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [editTitle, setEditTitle] = useState({});
 
+  // useOptimistic provides an optimistic view while an action is pending
+  const [optimisticTasks, addOptimistic] = useOptimistic(
+    tasks,
+    (state, newTask) => [newTask, ...state]
+  );
+
+  // expose imperative handlers for optimistic updates
+  useImperativeHandle(ref, () => ({
+    // add optimistic value (shown immediately)
+    addOptimisticTask(task) {
+      addOptimistic(task);
+    },
+    // commit the created task into the base state (server confirmed)
+    commitTask(realTask) {
+      startTransition(() => {
+        setTasks((prev) => [realTask, ...prev]);
+      });
+    },
+    // fallback: refresh from server (useful on failure)
+    refresh() {
+      fetchTasks().then((res) => setTasks(res ?? []));
+    },
+  }));
+
   useEffect(() => {
     fetchTasks().then((res) => {
-      setTasks(res);
-      // if parent signalled a submit, reset it after refreshing
-      if (isSubmitted && typeof setIsSubmitted === "function") {
-        setIsSubmitted(false);
-      }
+      setTasks(res ?? []);
     });
-    // re-run whenever `isSubmitted` changes so new tasks are fetched
-  }, [isSubmitted, setIsSubmitted]);
+  }, []);
 
   async function handleDelete(id) {
     try {
-      // try delete on server, fallback to local-only update if it fails
+      // try delete on server, fallback to local only update if it fails
       await Axios.delete(baseUrl + `api/tasks/${id}`);
     } catch (err) {
       console.warn("Delete request failed, updating locally", err);
@@ -130,7 +157,7 @@ export default function TaskList({ isSubmitted, setIsSubmitted }) {
             </tr>
           </thead>
           <tbody>
-            {tasks.map((task) => (
+            {optimisticTasks.map((task) => (
               <TaskItem
                 key={task.id}
                 task={task}
@@ -148,4 +175,6 @@ export default function TaskList({ isSubmitted, setIsSubmitted }) {
       </div>
     </>
   );
-}
+});
+
+export default TaskList;
