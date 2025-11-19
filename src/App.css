@@ -161,6 +161,7 @@ p {
 
 #users-drop,
 .form-input,
+select,
 .filter-input {
   width: 100%;
   padding: var(--space-md) var(--space-lg);
@@ -176,6 +177,7 @@ p {
 
 #users-drop:focus,
 .form-input:focus,
+select,
 .filter-input:focus {
   outline: none;
   border-color: var(--color-primary);
@@ -184,6 +186,7 @@ p {
 
 #users-drop:hover,
 .form-input:hover,
+select:hover
 .filter-input:hover {
   border-color: var(--color-primary-light);
 }
@@ -198,6 +201,27 @@ p {
 
 #filter-input {
     width: 95%;
+}
+
+.status {
+    display: inline-block;
+    padding:3px 5px;
+    background-color: #cbcbcb;
+    border-radius: 5px;
+    color:#fff;
+    font-size: 12px;
+}
+
+.new {
+    background-color: #db340e;
+}
+
+.on_progress {
+    background-color: #294bf7;
+}
+
+.completed {
+    background-color: #059669;
 }
 
 /* ========================================
