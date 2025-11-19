@@ -91,15 +91,24 @@ function TaskList({ refresh }) {
 
   return (
     <>
-      <div>
-        <div>Filter</div>
-        <input onChange={(e) => setFilter(e.target.value)} />
+      <div className="filter-section">
+        <label htmlFor="filter-input" className="filter-label">
+          Search Tasks
+        </label>
+        <input
+          id="filter-input"
+          className="filter-input"
+          placeholder="Search tasks by title..."
+          onChange={(e) => setFilter(e.target.value)}
+        />
       </div>
-      <div className="mt-10">
+
+      <div className="pagination-container">
         {pagination.links?.map((link, index) => {
           return (
             link.url && (
               <button
+                key={index}
                 className={`btn-pagi ${link.active ? "active" : ""}`}
                 onClick={() => handlePagination(link)}
               >
@@ -109,28 +118,44 @@ function TaskList({ refresh }) {
           );
         })}
       </div>
-      <div className="mt-10">
+
+      <div style={{ marginTop: 24 }}>
         <table id="tasks-table">
           <thead>
             <tr>
-              <th>Task Title</th>
+              <th style={{ width: "500px" }}>Task Details</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {filteredTasks().map((task) => (
-              <TaskItem
-                key={task.id}
-                task={task}
-                isEditing={editingId === task.id}
-                editTitle={editTitle}
-                setEditTitle={setEditTitle}
-                onEdit={handleEdit}
-                onCancel={handleCancel}
-                onUpdate={handleUpdate}
-                onDelete={handleDelete}
-              />
-            ))}
+            {filteredTasks().length > 0 ? (
+              filteredTasks().map((task) => (
+                <TaskItem
+                  key={task.id}
+                  task={task}
+                  isEditing={editingId === task.id}
+                  editTitle={editTitle}
+                  setEditTitle={setEditTitle}
+                  onEdit={handleEdit}
+                  onCancel={handleCancel}
+                  onUpdate={handleUpdate}
+                  onDelete={handleDelete}
+                />
+              ))
+            ) : (
+              <tr>
+                <td
+                  colSpan="2"
+                  style={{
+                    textAlign: "center",
+                    padding: "48px 16px",
+                    color: "var(--color-text-tertiary)",
+                  }}
+                >
+                  No tasks found
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
