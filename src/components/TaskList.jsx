@@ -54,9 +54,9 @@ function TaskList({ refresh }) {
     setEditTitle("");
   }
 
-  async function handleUpdate(id) {
+  async function handleUpdate(id, user_id) {
     try {
-      const payload = { title: editTitle, user_id: id };
+      const payload = { title: editTitle, user_id: user_id, id: id };
 
       await Axios.put(baseUrl + `api/tasks/${id}`, payload);
 
