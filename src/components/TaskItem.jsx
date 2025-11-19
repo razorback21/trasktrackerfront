@@ -1,3 +1,9 @@
+const statuses = [
+  { value: "new", label: "New" },
+  { value: "on_progress", label: "On progress" },
+  { value: "completed", label: "Completed" },
+];
+
 export default function TaskItem({
   task,
   isEditing,
@@ -7,22 +13,40 @@ export default function TaskItem({
   onCancel,
   onUpdate,
   onDelete,
+  setStatus,
 }) {
   return (
     <tr key={task.id}>
       <td>
         <div>
           {isEditing ? (
-            <input
-              value={editTitle}
-              onChange={(e) => setEditTitle(e.target.value)}
-              aria-label={`Edit title for ${task.title}`}
-              autoFocus
-            />
+            <>
+              <input
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                autoFocus
+                style={{ width: "94.5%", marginBottom: "10px" }}
+              />
+              <select onChange={(e) => setStatus(e.target.value)}>
+                {statuses.map((stat) => {
+                  return (
+                    <option
+                      selected={task.status === stat.value}
+                      value={stat.value}
+                    >
+                      {stat.label}
+                    </option>
+                  );
+                })}
+              </select>
+            </>
           ) : (
             <>
               <div style={{ fontWeight: 600, marginBottom: 4 }}>
-                {task.title}
+                {task.title} -{" "}
+                <span class={`status ${task.status}`}>
+                  {task.status.replace("_", " ")}
+                </span>
               </div>
               <p>
                 Assigned to: <strong>{task.user.name}</strong>

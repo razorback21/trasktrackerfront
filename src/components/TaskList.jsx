@@ -19,9 +19,11 @@ function TaskList({ refresh }) {
   const [tasks, setTasks] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [editTitle, setEditTitle] = useState({});
+  const [status, setStatus] = useState("new");
   const [filter, setFilter] = useState("");
   const [pagination, setPagination] = useState([]);
   const [apiUrl, setApiUrl] = useState(baseUrl + `api/tasks?page=1`);
+  const [reloadTask, setReloadTask] = useState({});
 
   useEffect(() => {
     fetchTasks(apiUrl).then((res) => {
@@ -56,21 +58,27 @@ function TaskList({ refresh }) {
 
   async function handleUpdate(id, user_id) {
     try {
-      const payload = { title: editTitle, user_id: user_id, id: id };
+      const payload = {
+        title: editTitle,
+        status,
+        user_id: user_id,
+        id: id,
+      };
 
       await Axios.put(baseUrl + `api/tasks/${id}`, payload);
 
       // update local state
       setTasks((prev) =>
         prev.map((task) =>
-          task.id === id ? { ...task, title: editTitle } : task
+          task.id === id ? { ...task, title: editTitle, status: status } : task
         )
       );
+      setReloadTask("");
     } catch (err) {
       console.warn("Update request failed, updating locally", err);
       setTasks((prev) =>
         prev.map((task) =>
-          task.id === id ? { ...task, title: editTitle } : task
+          task.id === id ? { ...task, title: editTitle, status: status } : task
         )
       );
     } finally {
@@ -140,6 +148,7 @@ function TaskList({ refresh }) {
                   onCancel={handleCancel}
                   onUpdate={handleUpdate}
                   onDelete={handleDelete}
+                  setStatus={setStatus}
                 />
               ))
             ) : (
