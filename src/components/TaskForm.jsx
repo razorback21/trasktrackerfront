@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, startTransition } from "react";
+import { useState, useEffect, useRef } from "react";
 import TaskList from "../components/TaskList";
 import { baseUrl } from "../configs/api";
 import Axios from "axios";
@@ -50,17 +50,16 @@ export default function TaskForm() {
     const tempId = `temp-${Date.now()}`;
     const tempTask = {
       id: tempId,
-      title: "",
-      user_id: "",
-      user: {
-        name: "",
-      },
+      title: formData.current.title,
+      user_id: formData.current.user_id,
+      user: users.find(
+        (u) => String(u.id) === String(formData.current.user_id)
+      ) || { id: formData.current.user_id, name: "(assigning...)" },
     };
 
     try {
-      startTransition(() => {
-        listRef.current?.addOptimisticTask(tempTask);
-      });
+      // add optimistic task synchronously so it appears immediately
+      listRef.current?.addOptimisticTask(tempTask);
     } catch (err) {
       console.warn("Could not add optimistic task", err);
     }
@@ -75,12 +74,15 @@ export default function TaskForm() {
         const created = (res.data && (res.data.data ?? res.data)) || null;
         if (created) {
           // commit into the base state so optimistic overlay disappears
-          listRef.current?.commitTask(created);
+          listRef.current?.commitTask(tempId, created);
         } else {
           // if API doesn't return created object, trigger a full refresh
           listRef.current?.refresh();
         }
         setSubmissionMessage("task created");
+        // clear title input and formData
+        if (inputRef.current) inputRef.current.value = "";
+        formData.current.title = "";
       })
       .catch((err) => {
         // on failure remove optimistic task and show error

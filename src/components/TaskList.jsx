@@ -80,13 +80,13 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
     addOptimisticTask(task) {
       addOptimistic(task);
     },
-    // commit the created task into the base state (server confirmed)
-    commitTask(realTask) {
+
+    commitTask(tempId, realTask) {
       startTransition(() => {
-        setTasks((prev) => [realTask, ...prev]);
+        setTasks((prev) => [realTask, ...prev.filter((t) => t.id !== tempId)]);
       });
     },
-    // fallback: refresh from server (useful on failure)
+
     refresh() {
       fetchTasks().then((res) => setTasks(res ?? []));
     },
@@ -148,9 +148,9 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
   }
 
   const filteredTasks = () => {
-    return tasks.filter((task) => {
-      console.log(task);
-      return task.title.toLowerCase().includes(filter.toLowerCase());
+    return optimisticTasks.filter((task) => {
+      const title = (task && task.title) || "";
+      return title.toLowerCase().includes(filter.toLowerCase());
     });
   };
 
