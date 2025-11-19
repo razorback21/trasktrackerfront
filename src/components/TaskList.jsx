@@ -11,8 +11,8 @@ import { baseUrl } from "../configs/api";
 import Axios from "axios";
 import TaskItem from "./TaskItem";
 import he from "he";
-async function fetchTasks() {
-  const result = await Axios.get(baseUrl + "api/tasks")
+async function fetchTasks(apiUrl) {
+  const result = await Axios.get(apiUrl)
     .then((res) => {
       return res.data ?? [];
     })
@@ -28,6 +28,7 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
   const [editTitle, setEditTitle] = useState({});
   const [filter, setFilter] = useState("");
   const [pagination, setPagination] = useState([]);
+  const [apiUrl, setApiUrl] = useState(baseUrl + `api/tasks?page=1`);
 
   // useOptimistic provides an optimistic view while an action is pending
   const [optimisticTasks, addOptimistic] = useOptimistic(
@@ -54,12 +55,12 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
   }));
 
   useEffect(() => {
-    fetchTasks().then((res) => {
+    fetchTasks(apiUrl).then((res) => {
       setTasks(res.data ?? []);
       setPagination(res.meta);
       console.log(res.meta);
     });
-  }, []);
+  }, [apiUrl]);
 
   async function handleDelete(id) {
     try {
@@ -117,6 +118,10 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
     });
   };
 
+  function handlePagination(link) {
+    setApiUrl(link.url);
+  }
+
   return (
     <>
       <div>
@@ -124,11 +129,16 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
         <input onChange={(e) => setFilter(e.target.value)} />
       </div>
       <div className="mt-10">
-        {pagination?.links?.map((link, index) => {
+        {pagination.links?.map((link, index) => {
           return (
-            <button className={`btn-pagi ${link.active ? "active" : ""}`}>
-              {he.decode(link.label)}
-            </button>
+            link.url && (
+              <button
+                className={`btn-pagi ${link.active ? "active" : ""}`}
+                onClick={() => handlePagination(link)}
+              >
+                {he.decode(link.label)}
+              </button>
+            )
           );
         })}
       </div>
