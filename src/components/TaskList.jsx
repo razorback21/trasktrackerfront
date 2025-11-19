@@ -66,6 +66,7 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
   const [tasks, setTasks] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [editTitle, setEditTitle] = useState({});
+  const [filter, setFilter] = useState("");
 
   // useOptimistic provides an optimistic view while an action is pending
   const [optimisticTasks, addOptimistic] = useOptimistic(
@@ -146,9 +147,20 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
     }
   }
 
+  const filteredTasks = () => {
+    return tasks.filter((task) => {
+      console.log(task);
+      return task.title.toLowerCase().includes(filter.toLowerCase());
+    });
+  };
+
   return (
     <>
       <div>
+        <div>Filter</div>
+        <input onChange={(e) => setFilter(e.target.value)} />
+      </div>
+      <div className="mt-10">
         <table id="tasks-table">
           <thead>
             <tr>
@@ -157,7 +169,7 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
             </tr>
           </thead>
           <tbody>
-            {optimisticTasks.map((task) => (
+            {filteredTasks().map((task) => (
               <TaskItem
                 key={task.id}
                 task={task}
