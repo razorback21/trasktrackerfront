@@ -18,6 +18,7 @@ export default function TaskForm() {
   const [users, setUsers] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionMessage, setSubmissionMessage] = useState("");
+  const [refresh, setRefresh] = useState({});
 
   const listRef = useRef(null);
   const inputRef = useRef(null);
@@ -36,7 +37,6 @@ export default function TaskForm() {
       ...formData.current,
       [e.target.name]: e.target.value,
     };
-    console.log(formData);
   }
 
   function handleSubmit(e) {
@@ -93,6 +93,7 @@ export default function TaskForm() {
       .finally(() => {
         setIsSubmitting(false);
         setTimeout(() => setSubmissionMessage(""), 1200);
+        setRefresh({});
       });
   }
 
@@ -133,7 +134,7 @@ export default function TaskForm() {
         </form>
 
         <br />
-        <TaskList ref={listRef} />
+        <TaskList refresh={refresh} />
       </div>
     </>
   );

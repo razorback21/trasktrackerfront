@@ -1,11 +1,4 @@
-import {
-  useState,
-  useEffect,
-  useImperativeHandle,
-  forwardRef,
-  useOptimistic,
-  startTransition,
-} from "react";
+import { useState, useEffect } from "react";
 
 import { baseUrl } from "../configs/api";
 import Axios from "axios";
@@ -22,7 +15,7 @@ async function fetchTasks(apiUrl) {
   return result;
 }
 
-const TaskList = forwardRef(function TaskList(_props, ref) {
+function TaskList({ refresh }) {
   const [tasks, setTasks] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [editTitle, setEditTitle] = useState({});
@@ -30,37 +23,12 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
   const [pagination, setPagination] = useState([]);
   const [apiUrl, setApiUrl] = useState(baseUrl + `api/tasks?page=1`);
 
-  // useOptimistic provides an optimistic view while an action is pending
-  const [optimisticTasks, addOptimistic] = useOptimistic(
-    tasks,
-    (state, newTask) => [newTask, ...state]
-  );
-
-  // expose imperative handlers for optimistic updates
-  useImperativeHandle(ref, () => ({
-    // add optimistic value (shown immediately)
-    addOptimisticTask(task) {
-      addOptimistic(task);
-    },
-
-    commitTask(tempId, realTask) {
-      startTransition(() => {
-        setTasks((prev) => [realTask, ...prev.filter((t) => t.id !== tempId)]);
-      });
-    },
-
-    refresh() {
-      fetchTasks().then((res) => setTasks(res ?? []));
-    },
-  }));
-
   useEffect(() => {
     fetchTasks(apiUrl).then((res) => {
       setTasks(res.data ?? []);
       setPagination(res.meta);
-      console.log(res.meta);
     });
-  }, [apiUrl]);
+  }, [apiUrl, refresh]);
 
   async function handleDelete(id) {
     try {
@@ -112,10 +80,9 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
   }
 
   const filteredTasks = () => {
-    return optimisticTasks.filter((task) => {
-      const title = (task && task.title) || "";
-      return title.toLowerCase().includes(filter.toLowerCase());
-    });
+    return tasks.filter((task) =>
+      task.title.toLowerCase().includes(filter.toLowerCase())
+    );
   };
 
   function handlePagination(link) {
@@ -169,6 +136,6 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
       </div>
     </>
   );
-});
+}
 
 export default TaskList;
