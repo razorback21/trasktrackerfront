@@ -6,14 +6,15 @@ import {
   useOptimistic,
   startTransition,
 } from "react";
+
 import { baseUrl } from "../configs/api";
 import Axios from "axios";
 import TaskItem from "./TaskItem";
-
+import he from "he";
 async function fetchTasks() {
   const result = await Axios.get(baseUrl + "api/tasks")
     .then((res) => {
-      return res.data.data ?? [];
+      return res.data ?? [];
     })
     .catch((err) => {
       console.log(err);
@@ -26,6 +27,7 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
   const [editingId, setEditingId] = useState(null);
   const [editTitle, setEditTitle] = useState({});
   const [filter, setFilter] = useState("");
+  const [pagination, setPagination] = useState([]);
 
   // useOptimistic provides an optimistic view while an action is pending
   const [optimisticTasks, addOptimistic] = useOptimistic(
@@ -53,7 +55,9 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
 
   useEffect(() => {
     fetchTasks().then((res) => {
-      setTasks(res ?? []);
+      setTasks(res.data ?? []);
+      setPagination(res.meta);
+      console.log(res.meta);
     });
   }, []);
 
@@ -118,6 +122,15 @@ const TaskList = forwardRef(function TaskList(_props, ref) {
       <div>
         <div>Filter</div>
         <input onChange={(e) => setFilter(e.target.value)} />
+      </div>
+      <div className="mt-10">
+        {pagination?.links?.map((link, index) => {
+          return (
+            <button className={`btn-pagi ${link.active ? "active" : ""}`}>
+              {he.decode(link.label)}
+            </button>
+          );
+        })}
       </div>
       <div className="mt-10">
         <table id="tasks-table">
